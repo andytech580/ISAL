@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ST-THOMAS Vocational Secondary School</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            --primary-color: #0d47a1; /* A deeper, more professional blue */
+            --secondary-color: #fbc02d; /* A rich, vibrant gold/yellow */
+            --background-color: #f5f7fa;
+            --text-color: #333;
+            --card-bg: #ffffff;
+            --border-color: #e0e0e0;
+            --header-bg: #ffffff;
+            --menu-bg: #ffffff;
+            --menu-text: #333;
+        }
+
+        body.dark-mode {
+            --primary-color: #42a5f5; /* Lighter Blue for dark mode */
+            --secondary-color: #fbc02d; /* Gold remains */
+            --background-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --header-bg: #1e1e1e;
+            --menu-bg: #212121;
+            --menu-text: #e0e0e0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* --- Header --- */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background-color: var(--header-bg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: background-color 0.3s;
+        }
+
+        .school-title {
+            display: flex;
+            align-items: center;
+        }
+
+        .school-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+            margin-right: 15px;
+            object-fit: cover;
+        }
+
+        .school-name h1 {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .school-name p {
+            font-size: 0.8rem;
+            font-style: italic;
+            color: #777;
+        }
+
+        .menu-toggle {
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+
+        /* --- Enhanced Side Menu --- */
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 290px;
+            height: 100%;
+            background-color: var(--menu-bg);
+            box-shadow: 2px 0 15px rgba(0,0,0,0.2);
+            z-index: 1001;
+            transition: left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow-y: auto;
+        }
+
+        .side-menu.open {
+            left: 0;
+        }
+        
+        .side-menu .menu-header {
+            padding: 20px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .close-btn {
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: transform 0.3s;
+        }
+        .close-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        .side-menu nav ul {
+            list-style: none;
+            padding-top: 10px;
+        }
+
+        .side-menu nav ul li a {
+            display: flex;
+            align-items: center;
+            gap: 18px; /* Space between icon and text */
+            padding: 16px 25px;
+            text-decoration: none;
+            color: var(--menu-text);
+            font-size: 1.05rem;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.2s, color 0.2s;
+        }
+        
+        .side-menu nav ul li a i {
+            width: 20px;
+            color: var(--primary-color);
+        }
+
+        .side-menu nav ul li a:hover, .side-menu nav ul li a.active {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        
+        .side-menu nav ul li a:hover i, .side-menu nav ul li a.active i {
+            color: var(--secondary-color);
+        }
+
+        /* --- Main Content --- */
+        main {
+            padding-top: 75px; /* Space for fixed header */
+        }
+        
+        .content-section {
+            display: none;
+            padding: 25px;
+            animation: fadeIn 0.6s;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+        
+        .content-section h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--secondary-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Home Page --- */
+        #home {
+            position: relative;
+            padding: 0;
+            height: calc(100vh - 75px);
+            overflow: hidden;
+        }
+
+        .welcome-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            color: white;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 30px 50px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 90%;
+            animation: fadeInDown 1s ease-out 0.5s;
+            animation-fill-mode: forwards;
+            opacity: 0;
+        }
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translate(-50%, -60%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+        
+        .welcome-message h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+        }
+        
+        .welcome-message p {
+            font-size: 1.4rem;
+            font-weight: 300;
+        }
+
+        .image-slider {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .image-slider img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            transform: scale(1.05); /* Ken Burns effect start */
+        }
+
+        .image-slider img.active {
+            opacity: 1;
+            animation: kenBurns 20s infinite;
+        }
+
+        @keyframes kenBurns {
+            0% { transform: scale(1.05) translate(0, 0); }
+            50% { transform: scale(1.15) translate(2%, -2%); }
+            100% { transform: scale(1.05) translate(0, 0); }
+        }
+
+        /* --- Generic Card and Grid Styles --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .card h3 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+            font-size: 1.25rem;
+        }
+        
+        .card p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* --- Our Goals Section --- */
+        #our-goals .goal-item {
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--secondary-color);
+            background: var(--card-bg);
+            border-radius: 0 8px 8px 0;
+        }
+        #our-goals h3 { color: var(--primary-color); margin-bottom: 5px; }
+        
+        #our-goals .core-value .card i {
+            font-size: 3rem;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        /* --- Founder Section --- */
+        #founder .founder-card {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        #founder .founder-card img {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 6px solid var(--secondary-color);
+        }
+
+        /* --- Testimonials Section --- */
+        #testimonials .testimonial-card img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--secondary-color);
+            margin-bottom: 15px;
+        }
+        
+        #testimonials .testimonial-card .class-of {
+            font-size: 0.9rem;
+            color: #777;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* --- School Life (Gallery) Section --- */
+        #school-life .gallery-item { overflow: hidden; }
+        #school-life .gallery-item img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        #school-life .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+        
+        .mini-slider {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            border-radius: 8px;
+        }
+        
+        .mini-slider img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+        
+        .mini-slider img.active {
+            opacity: 1;
+        }
+
+        /* --- Contact Us Section --- */
+        #contact-us .contact-info, #contact-us .visit-info {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        #contact-us .contact-info p {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+            font-size: 1.1rem;
+        }
+        #contact-us .contact-info i {
+            width: 35px;
+            font-size: 1.3rem;
+            color: var(--primary-color);
+        }
+        
+        .whatsapp-buttons {
+            margin-top: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn-whatsapp {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 20px;
+            background-color: #25D366;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        
+        .btn-whatsapp:hover {
+            background-color: #128C7E;
+            transform: translateY(-2px);
+        }
+        
+        .btn-whatsapp i {
+            margin-right: 8px;
+            font-size: 1.2rem;
+        }
+
+        /* --- Apply Now Section --- */
+        #apply-now .guideline-card {
+            text-align: left;
+        }
+        
+        #apply-now .guideline-card h3 {
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        #apply-now ul {
+            list-style-position: inside;
+            margin-top: 15px;
+            padding-left: 5px;
+        }
+        #apply-now ul li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .btn-apply {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 35px;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-apply:hover {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            transform: translateY(-3px);
+        }
+        
+        /* --- Floating WhatsApp Icons --- */
+        .floating-whatsapp {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .floating-whatsapp a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 55px;
+            height: 55px;
+            background-color: #25D366;
+            color: white;
+            border-radius: 50%;
+            font-size: 2rem;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .floating-whatsapp a:hover {
+            transform: scale(1.15);
+        }
+
+        /* --- Dark Mode Toggle --- */
+        .dark-mode-toggle {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            margin-left: 20px;
+        }
+        
+        #theme-toggle-checkbox {
+            display: none;
+        }
+        
+        .toggle-label {
+            position: relative;
+            display: block;
+            width: 50px;
+            height: 26px;
+            background-color: #ccc;
+            border-radius: 26px;
+            transition: background-color 0.3s;
+        }
+        
+        .toggle-label::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background-color: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        
+        #theme-toggle-checkbox:checked + .toggle-label {
+            background-color: var(--primary-color);
+        }
+
+        #theme-toggle-checkbox:checked + .toggle-label::after {
+            transform: translateX(24px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="school-title">
+            <img src="https://img1.pixhost.to/images/11606/684853545_media.jpg" alt="School Badge" class="school-badge">
+            <div class="school-name">
+                <h1>ST-THOMAS VOCATIONAL</h1>
+                <p>"yes we can excel"</p>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center;">
+            <div class="dark-mode-toggle">
+                <input type="checkbox" id="theme-toggle-checkbox">
+                <label for="theme-toggle-checkbox" class="toggle-label"></label>
+            </div>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Side Menu -->
+    <div class="side-menu">
+        <div class="menu-header">
+            <i class="fas fa-times close-btn"></i>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home" class="nav-link active"><i class="fas fa-home"></i>Home</a></li>
+                <li><a href="#our-goals" class="nav-link"><i class="fas fa-bullseye"></i>Our Goals</a></li>
+                <li><a href="#about-us" class="nav-link"><i class="fas fa-info-circle"></i>About Us</a></li>
+                <li><a href="#founder" class="nav-link"><i class="fas fa-user-tie"></i>Our Founder</a></li>
+                <li><a href="#school-life" class="nav-link"><i class="fas fa-images"></i>School Life</a></li>
+                <li><a href="#co-curricular" class="nav-link"><i class="fas fa-futbol"></i>Co-curricular</a></li>
+                <li><a href="#clubs" class="nav-link"><i class="fas fa-users"></i>Clubs</a></li>
+                <li><a href="#vocations" class="nav-link"><i class="fas fa-tools"></i>Vocations</a></li>
+                <li><a href="#testimonials" class="nav-link"><i class="fas fa-comment-alt"></i>Testimonials</a></li>
+                <li><a href="#contact-us" class="nav-link"><i class="fas fa-phone-alt"></i>Contact Us</a></li>
+                <li><a href="#apply-now" class="nav-link"><i class="fas fa-edit"></i>Apply Now</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Home Section -->
+        <section id="home" class="content-section active">
+            <div class="welcome-message">
+                <h1>Your Journey to Excellence Begins Here</h1>
+                <p>Discover a place where practical skills, academic knowledge, and strong values create the leaders of tomorrow.</p>
+            </div>
+            <div class="image-slider">
+                <img src="https://files.catbox.moe/yye1ld.bin" alt="School Image 1" class="active">
+                <img src="https://img1.pixhost.to/images/11595/684683866_media.jpg" alt="School Image 2">
+                <img src="https://source.unsplash.com/1600x900/?graduation,celebration" alt="School Image 3">
+            </div>
+        </section>
+
+        <!-- Our Goals Section -->
+        <section id="our-goals" class="content-section">
+            <h2>Our Goals</h2>
+            <div class="goal-item">
+                <h3>Motto</h3>
+                <p>"yes we can excel"</p>
+            </div>
+            <div class="goal-item">
+                <h3>Vision</h3>
+                <p>"Training all-round (head, heart and hands) citizens who will make a difference in the society."</p>
+            </div>
+            <div class="goal-item">
+                <h3>Mission</h3>
+                <p>"To provide affordable, quality and practical education."</p>
+            </div>
+            <h3 style="margin-top: 40px; margin-bottom: 20px; font-size: 1.8rem;">Our Core Values</h3>
+            <div class="grid-container">
+                <div class="card core-value">
+                    <i class="fas fa-cross"></i>
+                    <h3>God Fearing</h3>
+                    <p>We nurture students with strong moral and spiritual foundations to guide their actions.</p>
+                </div>
+                <div class="card core-value">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h3>Academic Excellence</h3>
+                    <p>We are committed to achieving the highest standards of academic performance and intellectual curiosity.</p>
+                </div>
+                <div class="card core-value">
+                    <i class="fas fa-user-tie"></i>
+                    <h3>Smartness</h3>
+                    <p>We encourage neatness and intelligence in appearance, thought, and action, reflecting inner discipline.</p>
+                </div>
+                <div class="card core-value">
+                    <i class="fas fa-balance-scale-right"></i>
+                    <h3>Discipline</h3>
+                    <p>We uphold a culture of self-control, respect, and responsibility as the bedrock of success.</p>
+                </div>
+            </div>
+        </section>
+
+        <!        <!-- About Us Section -->
+        <section id="about-us" class="content-section">
+            <h2>About Us</h2>
+            <h3>Our History</h3>
+            <p style="font-size: 1.1rem; line-height: 1.7;">"Established in 2009 by Rev. Fr. Niwagaba Charles, ST-THOMAS Vocational Secondary School has been a beacon of hope for quality education in the community. With a mission to provide affordable, quality, and practical education, our school has grown from humble beginnings to a thriving institution, empowering generations of students to excel in life. Our motto, 'Yes We Can Excel,' inspires us to strive for excellence in all we do, and we continue to uphold the values of God-fearing, academic excellence, smartness, and discipline.
+
+Over the years, we have worked tirelessly to create a conducive learning environment that fosters academic excellence, creativity, and innovation. Our dedicated staff and faculty are committed to providing students with the skills and knowledge they need to succeed in an ever-changing world.
+
+At ST-THOMAS, we believe that education is not just about academics, but also about character development and community service. We encourage our students to participate in extracurricular activities, community outreach programs, and leadership development initiatives that help them grow into responsible and compassionate individuals.
+
+As we reflect on our journey, we celebrate the achievements of our students, staff, and community. We are proud of our alumni who have gone on to make a positive impact in their communities and beyond. We are grateful to our supporters and partners who have stood with us every step of the way.
+
+As we look to the future, we remain committed to our mission of providing quality education that transforms lives. We will continue to innovate, adapt, and evolve to meet the changing needs of our students and the community. We invite you to join us on this journey, and together, let's strive for excellence and make a difference in the world."</p>
+        </section>
+
+        <!-- Our Founder Section -->
+        <section id="founder" class="content-section">
+            <h2>Our Founder</h2>
+            <div class="card founder-card">
+                <img src="https://cdn.kord.live/serve/TbffcG3ajFhk.jpg" alt="Founder's Picture">
+                <h3>Rev. Fr. Niwagaba Charles</h3>
+                <p>Rev. Fr. Niwagaba Charles is a visionary leader and a dedicated priest who founded ST-THOMAS Vocational Secondary School with a mission to provide affordable, quality, and practical education to the community. With a passion for empowering young people, he established the school with the motto "Yes We Can Excel", inspiring students to strive for excellence in all aspects of their lives.
+
+Under his leadership, the school has grown to become a beacon of hope for students from humble backgrounds, offering them a chance to acquire skills and knowledge that can transform their lives. Rev. Fr. Niwagaba Charles's commitment to education is driven by his belief that every child deserves access to quality education, regardless of their background or financial situation.
+
+Through his tireless efforts, ST-THOMAS Vocational Secondary School has become a model of excellence in the region, producing well-rounded individuals who are equipped to make a positive impact in their communities. Rev. Fr. Niwagaba Charles's legacy continues to inspire generations of students, teachers, and community members, and his vision for a brighter future remains a guiding force for the school.</p>
+            </div>
+        </section>
+        
+        <!-- School Life Section -->
+        <section id="school-life" class="content-section">
+            <h2>School Life Gallery</h2>
+            <div class="grid-container">
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11595/684685539_media.jpg" alt="Mother Mary Grotto"><h3>Mother Mary Grotto</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11595/684685594_media.jpg" alt="Football in Action"><h3>Football Match</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11595/684684694_media.jpg" alt="Students in Mass"><h3>Students in Mass</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11595/684684750_media.jpg" alt="Muslims Praying"><h3>Celebrating All Religions</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11607/684855006_media.jpg" alt="Debate Club in Action"><h3>Debate Club in Action</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11607/684855022_media.jpg" alt="Students in Class"><h3>Learning in Progress</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11595/684684628_media.jpg" alt="Students in Library"><h3>Library Session</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11595/684685537_media.jpg" alt="Chemistry Practicals"><h3>Chemistry Practicals</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11607/684854584_media.jpg" alt="Physics Practicals"><h3>Physics Practicals</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11595/684685449_media.jpg" alt="Biology Practicals"><h3>Biology Practicals</h3></div>
+                <div class="card gallery-item"><img src="https://img1.pixhost.to/images/11595/684684567_media.jpg" alt="Games Time"><h3>Games Time</h3></div>
+                <div class="card gallery-item">
+                     <h3>Our Beautiful Compound</h3>
+                    <div class="mini-slider" id="compound-slider">
+                        <img src="https://img1.pixhost.to/images/11595/684683866_media.jpg" class="active">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Co-curricular Section -->
+        <section id="co-curricular" class="content-section">
+            <h2>Co-curricular Activities</h2>
+            <div class="grid-container">
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685594_media.jpg" alt="Football"><h3>Football</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685633_media.jpg" alt="Basketball"><h3>Basketball</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685629_media.jpg" alt="Netball"><h3>Netball</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685593_media.jpg" alt="Table Tennis"><h3>Table Tennis</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11606/684847604_media.jpg" alt="Debating"><h3>Debating</h3></div>
+            </div>
+        </section>
+
+        <!-- Clubs Section -->
+        <section id="clubs" class="content-section">
+            <h2>Our Clubs</h2>
+            <div class="grid-container">
+                <div class="card"><h3>Debate Club</h3></div>
+                <div class="card"><h3>Science Club</h3></div>
+                <div class="card"><h3>Laudato Si' Club</h3></div>
+                <div class="card"><h3>Art and design Club</h3></div>
+                <div class="card"><h3>Patriotism Club</h3></div>
+                <div class="card"><h3>Interact Club</h3></div>
+                <div class="card"><h3>MDD  Club</h3></div>
+            </div>
+        </section>
+
+        <!-- Vocations Section -->
+        <section id="vocations" class="content-section">
+            <h2>Vocational Training</h2>
+            <div class="grid-container">
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685385_media.jpg" alt="Tailoring"><h3>Tailoring & Fashion</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685326_media.jpg" alt="Welding"><h3>Welding & Metal Fabrication</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685085_media.jpg" alt="Carpentry"><h3>Carpentry & Joinery</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685018_media.jpg" alt="Hairdressing"><h3>Hairdressing & Cosmetology</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684684964_media.jpg" alt="Catering"><h3>Catering & Hotel Management</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684684911_media.jpg" alt="Agriculture"><h3>Modern Agriculture</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684685453_media.jpg" alt="Electrics"><h3>Electrical Installation</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684684961_media.jpg" alt="Plumbing"><h3>Plumbing</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684684753_media.jpg" alt="Auto Mechanics"><h3>Automotive Mechanics</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684684798_media.jpg" alt="Computer Repair"><h3>Computer Repair & IT</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11606/684848577_media.jpg" alt="Building"><h3>Building & Construction</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684684849_media.jpg" alt="Leatherwork"><h3>Leather Tanning & Shoemaking</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11606/684849018_media.jpg" alt="Art"><h3>Art and Design</h3></div>
+                <div class="card"><img src="https://img1.pixhost.to/images/11595/684684697_media.jpg" alt="Music"><h3>Music Production</h3></div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->
+        <section id="testimonials" class="content-section">
+            <h2>What Our Alumni Say</h2>
+            <div class="grid-container">
+                <div class="card testimonial-card">
+                    <img src="https://files.catbox.moe/yye1ld.bin" alt="Alumni">
+                    <h3>Tumuhaise Andrew</h3>
+                    <p>"Building this website for my school was an honor. ST-THOMAS gave me the practical skills and confidence to pursue my passion in tech."</p>
+                    <div class="class-of">Creator oass of 2025</div>
+                </div>
+                <div class="card testimonial-card">
+                    <img src="https://img1.pixhost.to/images/11606/684850129_media.jpg" alt="Alumni">
+                    <h3>Mugisha Isaac</h3>
+                    <p>"The school's focus on both academics and sports helped me excel. I'm now playing professional football, thanks to the foundation I got here."</p>
+                    <div class="class-of">Footballer | Class of 2023</div>
+                </div>
+                <div class="card testimonial-card">
+                    <img src="https://source.unsplash.com/100x100/?man,singing,portrait" alt="Alumni">
+                    <h3>Linus</h3>
+                    <p>"As a choir leader, I learned leadership and teamwork. The school nurtures talents beyond the classroom."</p>
+                    <div class="class-of">Choir Leader | Class of 2014</div>
+                </div>
+                <!-- 12 more placeholders -->
+            </div>
+        </section>
+
+        <!-- Contact Us Section -->
+        <section id="contact-us" class="content-section">
+            <h2>Contact Us</h2>
+            <div class="grid-container" style="grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));">
+                <div class="contact-info">
+                    <h3>Get in Touch</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> RUBIRIZI DISTRICT, BUNYARUGURU COUNTY, P.O BOX 172</p>
+                    <p><i class="fas fa-phone"></i> <a href="tel:+256784459707">+256 784 459707</a></p>
+                    <p><i class="fas fa-envelope"></i> <a href="mailto:andytech581@gmail.com">andytech581@gmail.com</a></p>
+                    <div class="whatsapp-buttons">
+                        <a href="https://wa.me/256784459707" target="_blank" class="btn-whatsapp"><i class="fab fa-whatsapp"></i> Contact Us</a>
+                        <a href="#" target="_blank" class="btn-whatsapp"><i class="fab fa-whatsapp"></i> Join Group</a>
+                        <a href="#" target="_blank" class="btn-whatsapp"><i class="fab fa-whatsapp"></i> Join Channel</a>
+                    </div>
+                </div>
+                 <div class="visit-info">
+                    <h3>Visit Us</h3>
+                    <p><strong>Open Hours:</strong></p>
+                    <p>Monday - Friday: 8:00 AM - 5:00 PM</p>
+                    <p>Saturday: 9:00 AM - 1:00 PM (Admissions Office)</p>
+                    <p>Sunday: Closed</p>
+                    <p style="margin-top:15px;">We welcome prospective students and parents to visit our campus. Please call ahead to schedule a tour.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Apply Now Section -->
+        <section id="apply-now" class="content-section">
+            <h2>Apply Now</h2>
+            <div class="grid-container">
+                <div class="card guideline-card">
+                    <h3>How to Apply (O'Level Entrants)</h3>
+                    <ul>
+                        <li>Obtain an application form from the school office</li>
+                        <li>Fill out the form completely.</li>
+                        <li>Attach photocopies of your Primary Leaving Examination (PLE) results slip.</li>
+                        <li>Attach two recent passport-sized photos.</li>
+                        <li>Submit the form and required documents to the admissions office for review.</li>
+                    </ul>
+                </div>
+                <div class="card guideline-card">
+                    <h3>How to Apply (A'Level Entrants)</h3>
+                    <ul>
+                        <li>Obtain an application form from the school office.</li>
+                        <li>Fill out the form, indicating your desired combination and vocational choice.</li>
+                        <li>Attach photocopies of your Uganda Certificate of Education (UCE) results slip.</li>
+                        <li>Attach two recent passport-sized photos and a recommendation from your previous school.</li>
+                        <li>Submit the complete application package to the admissions office.</li>
+                    </ul>
+                </div>
+            </div>
+            <div style="text-align:center;">
+                <a href="mailto:andytech581@gmail.com?subject=Application%20for%20Admission%20at%20ST-THOMAS&body=Dear%20Admissions%20Team%2C%0A%0AI%20would%20like%20to%20apply%20for%20admission.%20Please%20find%20my%20details%20below.%0A%0AFull%20Name%3A%20[Your Name Here]%0AContact%20Number%3A%20[Your Phone Number Here]%0AApplying%20for%3A%20[O'Level%20or%20A'Level]%0APrevious%20School%3A%20[Your Previous School Here]%0A%0AI%20have%20attached%20all%20the%20necessary%20documents%20for%20your%20review.%0A%0AThank%20you.%0A[Your Name]" class="btn-apply">
+                    <i class="fas fa-paper-plane"></i> Apply Via Email
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating WhatsApp Icons -->
+    <div class="floating-whatsapp">
+        <a href="https://wa.me/256784459707" target="_blank" title="Contact us on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://whatsapp.com/channel/0029VbCflk3J93wYB9gvZ40a" target="_blank" title="Join our WhatsApp Group"><i class="fas fa-users"></i></a>
+        <a href="https://whatsapp.com/channel/0029VbCflk3J93wYB9gvZ40a" target="_blank" title="Join our WhatsApp Channel"><i class="fas fa-bullhorn"></i></a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.querySelector('.menu-toggle');
+            const closeBtn = document.querySelector('.close-btn');
+            const sideMenu = document.querySelector('.side-menu');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+            const themeToggle = document.getElementById('theme-toggle-checkbox');
+
+            // --- Menu Logic ---
+            menuToggle.addEventListener('click', () => sideMenu.classList.add('open'));
+            closeBtn.addEventListener('click', () => sideMenu.classList.remove('open'));
+            document.addEventListener('click', (e) => {
+                if (!sideMenu.contains(e.target) && !menuToggle.contains(e.target)) {
+                    sideMenu.classList.remove('open');
+                }
+            });
+
+            // --- Navigation Logic ---
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    link.classList.add('active');
+
+                    contentSections.forEach(section => {
+                        if (`#${section.id}` === targetId) {
+                            section.classList.add('active');
+                        } else {
+                            section.classList.remove('active');
+                        }
+                    });
+
+                    sideMenu.classList.remove('open');
+                    window.scrollTo(0, 0); // Scroll to top on new section
+                });
+            });
+            
+            // --- Home Page Image Slider ---
+            const mainSliderImages = document.querySelectorAll('.image-slider img');
+            let currentMainImageIndex = 0;
+            if (mainSliderImages.length > 0) {
+                setInterval(() => {
+                    mainSliderImages[currentMainImageIndex].classList.remove('active');
+                    currentMainImageIndex = (currentMainImageIndex + 1) % mainSliderImages.length;
+                    mainSliderImages[currentMainImageIndex].classList.add('active');
+                }, 4000); // Slower, more graceful transition
+            }
+
+            // --- School Compound Mini Slider ---
+            const compoundSliderImages = document.querySelectorAll('#compound-slider img');
+            if(compoundSliderImages.length > 0){
+                let currentCompoundImageIndex = 0;
+                setInterval(() => {
+                    compoundSliderImages[currentCompoundImageIndex].classList.remove('active');
+                    currentCompoundImageIndex = (currentCompoundImageIndex + 1) % compoundSliderImages.length;
+                    compoundSliderImages[currentCompoundImageIndex].classList.add('active');
+                }, 3500);
+            }
+
+            // --- Dark Mode Logic ---
+            function applyTheme(isDark) {
+                if (isDark) {
+                    document.body.classList.add('dark-mode');
+                    themeToggle.checked = true;
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    themeToggle.checked = false;
+                }
+            }
+
+            themeToggle.addEventListener('change', () => {
+                const isDark = themeToggle.checked;
+                localStorage.setItem('darkMode', isDark);
+                applyTheme(isDark);
+            });
+
+            const savedTheme = localStorage.getItem('darkMode') === 'true';
+            applyTheme(savedTheme);
+
+        });
+    </script>
+</body>
+</html>
